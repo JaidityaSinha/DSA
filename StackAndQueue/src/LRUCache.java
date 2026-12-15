@@ -4,76 +4,69 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class LRUCache {
-        private static class Node {
-            int key,val;
+    private static class Node {
+        int key, val;
+        Node next, prev;
 
-            Node next = null, prev = null;
-
-            public Node(int key, int val) {
-                this.key = key;
-                this.val = val;
-            }
+        public Node(int key, int val) {
+            this.key = key;
+            this.val = val;
         }
+    }
 
-        Map<Integer, Node> map;
-        int capacity;
-        Node head, tail;
+    Map<Integer, Node> map;
+    int capacity;
+    Node head = new Node(-1, -1);
+    Node tail = new Node(-1, -1);
 
-        public LRUCache(int capacity) {
-            this.capacity = capacity;
-            map = new HashMap<>();
+    public LRUCache(int capacity) {
+        map = new HashMap<>();
+        this.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
 
-            head = new Node(-1, -1);
-            tail = new Node(-1, -1);
+    public int get(int key) {
+        if (!map.containsKey(key))
+            return -1;
 
-            head.next = tail;
-            tail.prev = head;
-        }
+        Node node = map.get(key);
+        deleteNode(node);
+        insertAfterHead(node);
 
-        public int get(int key) {
-            if (!map.containsKey(key))
-                return -1;
+        return node.val;
+    }
+
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
             Node node = map.get(key);
+            node.val = value;
             deleteNode(node);
             insertAfterHead(node);
-
-            return node.val;
         }
 
-        public void put(int key, int value) {
-            if (map.containsKey(key)) {
-                Node node = map.get(key);
-                node.val = value;
+        else {
+            if (map.size() == capacity) {
+                Node node = tail.prev;
                 deleteNode(node);
-                insertAfterHead(node);
+                map.remove(node.key);
             }
 
-            else {
-                if (map.size() == capacity) {
-                    Node node = tail.prev;
-                    map.remove(node.key);
-                    deleteNode(node);
-                }
-
-                Node node = new Node(key, value);
-                map.put(key, node);
-                insertAfterHead(node);
-            }
+            Node node = new Node(key, value);
+            map.put(key, node);
+            insertAfterHead(node);
         }
+    }
 
-        private void insertAfterHead(Node node) {
-            node.next = head.next;
-            node.prev = head;
+    private void insertAfterHead(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
 
-            head.next.prev = node;
-            head.next = node;
-        }
-
-        private void deleteNode(Node node) {
-            node.prev.next = node.next;
-            node.next.prev = node.prev;
-
-            node.next = node.prev = null;
-        }
-
+    private void deleteNode(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
 }

@@ -4,25 +4,25 @@ import java.util.ArrayDeque;
 
 public class SlidingWindowMaximum {
     public int[] maxSlidingWindow(int[] nums, int k) {
-        ArrayDeque<Integer> deque = new ArrayDeque<>();
         int n = nums.length;
+        int[] ans = new int[n - k + 1];
+        int index = 0;
 
-        int[] answer = new int[n - k + 1];
-        int m = 0;
+        ArrayDeque<Integer> stack = new ArrayDeque<>();
 
         for (int i = 0; i < n; i++) {
-            if (!deque.isEmpty() && deque.peekFirst() <= i - k)
-                deque.removeFirst();
+            if (!stack.isEmpty() && stack.peekLast() <= i - k)
+                stack.removeLast();
 
-            while (!deque.isEmpty() && nums[deque.peekLast()] <= nums[i])
-                deque.removeLast();
+            while (!stack.isEmpty() && nums[stack.peekFirst()] <= nums[i])
+                stack.removeFirst();
 
-            deque.addLast(i);
+            stack.push(i);
 
             if (i >= k - 1)
-                answer[m++] = nums[deque.peekFirst()];
+                ans[index++] = nums[stack.peekLast()];
         }
 
-        return answer;
+        return ans;
     }
 }

@@ -5,29 +5,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StockSpanner {
-    private static class Pair {
-        int price,span;
+    static class Pair {
+        int val, ind;
 
-        public Pair(int price, int span) {
-            this.price = price;
-            this.span = span;
+        public Pair(int val, int ind) {
+            this.val = val;
+            this.ind = ind;
         }
     }
 
     ArrayDeque<Pair> stack;
+    int ind = -1;
 
     public StockSpanner() {
-        this.stack = new ArrayDeque<>();
+        stack = new ArrayDeque<>();
+        ind = -1;
     }
 
     public int next(int price) {
-        int span = 1;
+        ind++;
+        while (!stack.isEmpty() && stack.peek().val <= price)
+            stack.pop();
 
-        while (!stack.isEmpty() && stack.peek().price <= price)
-            span += stack.pop().span;
+        int ans;
 
-        stack.push(new Pair(price, span));
+        if (!stack.isEmpty())
+            ans = ind - stack.peek().ind;
+        else
+            ans = ind + 1;
 
-        return span;
+        stack.push(new Pair(price, ind));
+
+
+        return ans;
     }
 }

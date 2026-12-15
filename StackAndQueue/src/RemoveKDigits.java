@@ -1,45 +1,37 @@
 package StackAndQueue.src;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
 
 public class RemoveKDigits {
-    public String removeKdigits(String num, int k) {
+    public String removeKDigits(String num, int k) {
         ArrayDeque<Character> stack = new ArrayDeque<>();
-
-        if (k == num.length())
-            return "0";
-
-        for (char ch : num.toCharArray()) {
-            while (!stack.isEmpty() && k > 0  && stack.peekLast() > ch) {
-                stack.removeLast();
+        for (int i = 0; i < num.length(); i++) {
+            while (!stack.isEmpty() && k > 0 && stack.peek() > num.charAt(i)) {
+                stack.pop();
                 k--;
             }
-            stack.addLast(ch);
+
+            stack.push(num.charAt(i));
         }
 
         while (k > 0) {
-            stack.removeLast();
+            stack.pop();
             k--;
         }
 
+        if (stack.isEmpty())
+            return "0";
+
         StringBuilder sb = new StringBuilder();
-        boolean leadingZero = true;
+        while (!stack.isEmpty())
+            sb.append(stack.removeLast());
 
+        int i = 0;
 
-        while (!stack.isEmpty()) {
-            char ch = stack.removeFirst();
+        while (i < sb.length() - 1 && sb.charAt(i) == '0')
+            i++;
+        sb.delete(0, i);
 
-            if (leadingZero && ch == '0')
-                continue;
-
-            leadingZero = false;
-            sb.append(ch);
-        }
-
-        return (sb.isEmpty()) ? "0" : sb.toString();
-
+        return sb.toString();
     }
 }

@@ -1,152 +1,91 @@
 package StackAndQueue.src;
 
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.Map;
 
 public class LFUCache {
 
     private static class Node {
-        int key;
-        int value;
-        int freq;
+        int key,val,freq;
+        Node prev,next;
 
-        Node prev;
-        Node next;
-
-        Node(int key, int value) {
+        public Node(int key, int val) {
             this.key = key;
-            this.value = value;
+            this.val = val;
             this.freq = 1;
         }
     }
 
-    private static class DoublyLinkedList {
-
-        Node head;
-        Node tail;
-        int size;
-
-        DoublyLinkedList() {
-            head = new Node(-1, -1);
-            tail = new Node(-1, -1);
-
-            head.next = tail;
-            tail.prev = head;
-        }
-
-        void addFirst(Node node) {
-
-            node.next = head.next;
-            node.prev = head;
-
-            head.next.prev = node;
-            head.next = node;
-
-            size++;
-        }
-
-        void remove(Node node) {
-
-            node.prev.next = node.next;
-            node.next.prev = node.prev;
-
-            size--;
-        }
-
-        Node removeLast() {
-
-            if (size == 0)
-                return null;
-
-            Node node = tail.prev;
-            remove(node);
-
-            return node;
-        }
-
-        boolean isEmpty() {
-            return size == 0;
-        }
-    }
-
-    private final int capacity;
-    private int minFreq;
-
-    private final Map<Integer, Node> nodeMap;
-    private final Map<Integer, DoublyLinkedList> freqMap;
+    int capacity;
+    int currSize;
+    int minFrequency;
+    Map<Integer, Node> cache;
+    Map<Integer, LinkedList<Node>> frequencyMap;
 
     public LFUCache(int capacity) {
-
         this.capacity = capacity;
+        currSize = 0;
+        minFrequency = 0;
 
-        nodeMap = new HashMap<>();
-        freqMap = new HashMap<>();
-
-        minFreq = 0;
+        cache = new HashMap<>();
+        frequencyMap = new HashMap<>();
     }
 
     public int get(int key) {
-
-        if (!nodeMap.containsKey(key))
+        Node node = cache.get(key);
+        if (node == null)
             return -1;
-
-        Node node = nodeMap.get(key);
-
-        updateFrequency(node);
-
-        return node.value;
+        updateNode(node);
+        return node.val;
     }
 
     public void put(int key, int value) {
-
         if (capacity == 0)
             return;
 
-        if (nodeMap.containsKey(key)) {
-
-            Node node = nodeMap.get(key);
-
-            node.value = value;
-
-            updateFrequency(node);
-
+        if (cache.containsKey(key)) {
+            Node node = cache.get(key);
+            node.val = value;
+            updateNode(node);
             return;
         }
 
-        if (nodeMap.size() == capacity) {
-
-            DoublyLinkedList list = freqMap.get(minFreq);
-
-            Node remove = list.removeLast();
-
-            nodeMap.remove(remove.key);
+        if (currSize >= capacity) {
+            LinkedList<Node> minFreqList = frequencyMap.get(minFrequency);
+            Node evicted = minFreqList.removeFirst();
+            cache.remove(evicted.key);
+            currSize--;
         }
 
-        Node node = new Node(key, value);
+        Node newNode = new Node(key, value);
+        LinkedList<Node> list;
 
-        nodeMap.put(key, node);
+        if (frequencyMap.containsKey(1))
+            list = frequencyMap.get(1);
+        else {
+            list = new LinkedList<>();
+            frequencyMap.put(1, list);
+        }
 
-        freqMap.computeIfAbsent(1, k -> new DoublyLinkedList())
-                .addFirst(node);
-
-        minFreq = 1;
+        list.add(newNode);
+        cache.put(key, newNode);
+        minFrequency = 1;
+        currSize++;
     }
 
-    private void updateFrequency(Node node) {
+    private void updateNode(Node node) {
+        int freq = node.freq;
+        LinkedList<Node> list = frequencyMap.get(freq);
+        list.remove(node);
 
-        int oldFreq = node.freq;
-
-        DoublyLinkedList oldList = freqMap.get(oldFreq);
-
-        oldList.remove(node);
-
-        if (oldFreq == minFreq && oldList.isEmpty())
-            minFreq++;
+        if (freq == minFrequency && list.isEmpty())
+            minFrequency++;
 
         node.freq++;
 
-        freqMap.computeIfAbsent(node.freq,
-                        k -> new DoublyLinkedList())
-                .addFirst(node);
+        LinkedList<Node> newList = frequencyMap.getOrDefault(node.freq, new LinkedList<>());
+        newList.add(node);
+        frequencyMap.put(node.freq, newList);
     }
 }

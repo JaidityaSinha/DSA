@@ -1,35 +1,28 @@
 package StackAndQueue.src;
 
-import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AsteroidCollision {
     public int[] asteroidCollision(int[] asteroids) {
-        ArrayDeque<Integer> stack = new ArrayDeque<>();
+        List<Integer> stack = new ArrayList<>();
+        int n = asteroids.length;
 
-        for (int asteroid : asteroids) {
-            if (stack.isEmpty() || asteroid > 0 || stack.peek() < 0) {
-                stack.push(asteroid);
-                continue;
+        for (int curr : asteroids) {
+            if (curr > 0)
+                stack.addLast(curr);
+            else {
+                while (!stack.isEmpty() && stack.getLast() > 0 && stack.getLast() < Math.abs(curr))
+                    stack.removeLast();
+
+                if (!stack.isEmpty() && stack.getLast() == Math.abs(curr))
+                    stack.removeLast();
+                else if (stack.isEmpty() || stack.getLast() < 0) {
+                    stack.addLast(curr);
+                }
             }
-
-            while (!stack.isEmpty() && stack.peek() > 0 && stack.peek() < -asteroid)
-                stack.pop();
-
-            if (stack.isEmpty() || stack.peek() < 0)
-                stack.push(asteroid);
-            else if (stack.peek() == -asteroid)
-                stack.pop();
         }
 
-
-        int[] ans = new int[stack.size()];
-
-        int i = 0;
-        while (!stack.isEmpty()) {
-            ans[ans.length - 1 - i] = stack.pop();
-            i++;
-        }
-
-        return ans;
+        return stack.stream().mapToInt(Integer::intValue).toArray();
     }
 }
